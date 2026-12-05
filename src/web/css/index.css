@@ -422,6 +422,13 @@ img { display: block; }
 .loc-btn-primary { flex: none; width: 100%; background: var(--button); color: var(--button-text); font-size: 15px; padding: 14px; }
 
 /* ── Marketplace ── */
+/* market.html is a single-view page; it uses flex: 1 to fill below the header and scrolls */
+.market-main {
+  flex: 1;
+  overflow-y: auto;
+  min-height: 0;
+  padding: 12px 16px calc(24px + env(safe-area-inset-bottom, 0px));
+}
 .vendor-list { display: flex; flex-direction: column; gap: 10px; margin-top: 14px; }
 .vendor-card {
   display: flex;
