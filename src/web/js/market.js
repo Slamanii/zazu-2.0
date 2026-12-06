@@ -42,7 +42,7 @@ function vendorCard(v) {
   const tags = []
   if (v.open_now === true) tags.push(el("span", { class: "tag open" }, "Open now"))
   if (v.open_now === false) tags.push(el("span", { class: "tag closed" }, `Closed · opens ${String(v.open_time).slice(0, 5)}`))
-  if (v.rating?.count) tags.push(el("span", { class: "tag" }, `⭐ ${v.rating.average} (${v.rating.count})`))
+  if (v.rating?.count) tags.push(el("span", { class: "tag" }, icon("star", "icon-rating"), `${v.rating.average} (${v.rating.count})`))
 
   return el("button", { class: "vendor-card", onclick: () => openVendor(v.link) },
     el("span", { class: "vendor-avatar", "aria-hidden": "true" }, (v.name.trim()[0] || "?").toUpperCase()),
@@ -51,7 +51,7 @@ function vendorCard(v) {
       v.address ? el("span", { class: "vendor-address" }, v.address) : null,
       tags.length ? el("span", { class: "vendor-tags" }, tags) : null,
     ),
-    el("span", { class: "vendor-go", "aria-hidden": "true" }, "›"),
+    el("span", { class: "vendor-go", "aria-hidden": "true" }, icon("chevron-right")),
   )
 }
 
@@ -61,10 +61,10 @@ let allVendors = []
 function applyFilter() {
   const term = search.value.trim().toLowerCase()
   let filtered = allVendors.filter(v => !term || v.name.toLowerCase().includes(term))
-  if (activeFilter === “open”) filtered = filtered.filter(v => v.open_now === true)
-  if (activeFilter === “closed”) filtered = filtered.filter(v => v.open_now === false)
+  if (activeFilter === "open") filtered = filtered.filter(v => v.open_now === true)
+  if (activeFilter === "closed") filtered = filtered.filter(v => v.open_now === false)
   if (!filtered.length) {
-    status(term ? `No stores match “${search.value.trim()}”.` : “No stores match this filter.”)
+    status(term ? `No stores match “${search.value.trim()}”.` : "No stores match this filter.")
     return
   }
   filtered.sort((a, b) => (b.open_now === true) - (a.open_now === true) || a.name.localeCompare(b.name))
@@ -79,30 +79,30 @@ async function load() {
     const { vendors } = await res.json()
     if (ticket !== latest) return
     if (!vendors.length) {
-      status(“No stores are available right now. Please check back soon.”)
+      status("No stores are available right now. Please check back soon.")
       return
     }
     allVendors = vendors
     applyFilter()
   } catch {
-    if (ticket === latest) status(“Could not load stores. Please check your connection and try again.”)
+    if (ticket === latest) status("Could not load stores. Please check your connection and try again.")
   }
 }
 
 filterBtns.forEach(btn => {
-  btn.addEventListener(“click”, () => {
+  btn.addEventListener("click", () => {
     activeFilter = btn.dataset.filter
     filterBtns.forEach(b => {
-      b.classList.toggle(“active”, b === btn)
-      b.setAttribute(“aria-selected”, b === btn ? “true” : “false”)
+      b.classList.toggle("active", b === btn)
+      b.setAttribute("aria-selected", b === btn ? "true" : "false")
     })
-    tg?.HapticFeedback?.impactOccurred(“light”)
+    tg?.HapticFeedback?.impactOccurred("light")
     applyFilter()
   })
 })
 
 let timer
-search.addEventListener(“input”, () => {
+search.addEventListener("input", () => {
   clearTimeout(timer)
   timer = setTimeout(applyFilter, 200)
 })

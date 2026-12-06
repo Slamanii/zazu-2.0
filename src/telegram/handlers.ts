@@ -220,12 +220,12 @@ function cartView(items: CartItem[], total: number) {
   }));
   const maxLeft = Math.max(...rows.map((r) => r.left.length));
   const lines = rows.map((r) => `${r.left.padEnd(maxLeft)}  = ${r.right}`).join("\n");
-  const text = `🛒 Cart:\n\n\`\`\`\n${lines}\n\`\`\`\n\nTotal: ₦${total.toLocaleString()}`;
+  const text = `Your cart\n\n\`\`\`\n${lines}\n\`\`\`\n\nTotal: ₦${total.toLocaleString()}`;
   const keyboard: any[] = rows.map(({ item: c }) => [
     { text: c.name, callback_data: "NOOP" },
-    { text: "➖", callback_data: `DECREASE:${c.itemId}` },
-    { text: "➕", callback_data: `INCREASE:${c.itemId}` },
-    { text: "❌ Remove", callback_data: `REMOVE:${c.itemId}` },
+    { text: "−", callback_data: `DECREASE:${c.itemId}` },
+    { text: "+", callback_data: `INCREASE:${c.itemId}` },
+    { text: "Remove", callback_data: `REMOVE:${c.itemId}` },
   ]);
   keyboard.push([{ text: "Checkout", callback_data: "CHECKOUT" }]);
   return { text, keyboard };
@@ -441,7 +441,7 @@ export async function handleCheckout(
 ) {
   const cartData = await getCart(userId, vendorId);
   if (!cartData || cartData.items.length === 0) {
-    await bot.sendMessage(chatId, "Your cart is empty 🛒");
+    await bot.sendMessage(chatId, "Your cart is empty.");
     return;
   }
 
@@ -476,7 +476,7 @@ export async function handleCheckout(
 
   const searchMsg = await bot.sendMessage(
     chatId,
-    "🔍 Searching for riders near your location...",
+    "Searching for riders near your location…",
   );
 
   // The backend picks the ride type (by trip length and which riders are free) and prices the
@@ -489,7 +489,7 @@ export async function handleCheckout(
   // vehicle and picks the ride type that driver can serve.
   if (DEV_MODE) {
     await ensureFakeDriversNear(vendor.lat, vendor.lng, "EV")
-      .then(() => bot.sendMessage(chatId, "🛠️ Test mode: placed fake riders near the store."))
+      .then(() => bot.sendMessage(chatId, "Test mode: placed fake riders near the store."))
       .catch((err) => console.error("[dev] Could not place fake drivers:", err.message));
   }
 
@@ -503,7 +503,7 @@ export async function handleCheckout(
   if (!quote?.canServe) {
     await bot.sendMessage(
       chatId,
-      "😔 No riders available near you right now.\nPlease try again in a few minutes.",
+      "No riders are available near you right now.\nPlease try again in a few minutes.",
     );
     return;
   }
@@ -533,7 +533,7 @@ export async function handleCheckout(
     {
       reply_markup: {
         keyboard: [
-          [{ text: "💳 Pay with Paystack", web_app: { url: webAppUrl } }],
+          [{ text: "Pay with Paystack", web_app: { url: webAppUrl } }],
         ],
         one_time_keyboard: true,
         resize_keyboard: true,
@@ -621,7 +621,7 @@ export async function callASAP(
     const order = orderData[0];
     if (!order?.order_ref) {
       console.error(`[ride-request] order=${orderId} has no order_ref`);
-      await bot.sendMessage(chatId, "Could not create ride request 😔");
+      await bot.sendMessage(chatId, "Could not create the ride request. Please try again.");
       return null;
     }
     if (!order.preflight_token || !order.pickup_point || !order.dropoff_point || !order.dispatch_items) {
@@ -673,7 +673,7 @@ export async function callASAP(
     }
 
     if (!started) {
-      await bot.sendMessage(chatId, "⏳ All riders near the store are busy. We'll book your delivery as soon as one is free.");
+      await bot.sendMessage(chatId, "All riders near the store are busy. We'll book your delivery as soon as one is free.");
       void bookWhenRidersFree(order, book)
         .then((later) => later && booked(later))
         .catch(async (err) => {
@@ -706,7 +706,7 @@ function orderComingThrough(rideDetails: any, orderDetails: any) {
 
 function buildStarDisplay(average: number): string {
   const rounded = Math.round(average);
-  return "⭐".repeat(rounded) + "☆".repeat(5 - rounded) + ` (${average.toFixed(1)})`;
+  return "★".repeat(rounded) + "☆".repeat(5 - rounded) + ` (${average.toFixed(1)})`;
 }
 
 export async function sendRatingPrompt(
@@ -718,11 +718,11 @@ export async function sendRatingPrompt(
   await bot.sendMessage(chatId, "How was your order? Rate your experience:", {
     reply_markup: {
       inline_keyboard: [[
-        { text: "⭐ 1", callback_data: `rate_${vendorId}_${orderId}_1` },
-        { text: "⭐ 2", callback_data: `rate_${vendorId}_${orderId}_2` },
-        { text: "⭐ 3", callback_data: `rate_${vendorId}_${orderId}_3` },
-        { text: "⭐ 4", callback_data: `rate_${vendorId}_${orderId}_4` },
-        { text: "⭐ 5", callback_data: `rate_${vendorId}_${orderId}_5` },
+        { text: "1 ★", callback_data: `rate_${vendorId}_${orderId}_1` },
+        { text: "2 ★", callback_data: `rate_${vendorId}_${orderId}_2` },
+        { text: "3 ★", callback_data: `rate_${vendorId}_${orderId}_3` },
+        { text: "4 ★", callback_data: `rate_${vendorId}_${orderId}_4` },
+        { text: "5 ★", callback_data: `rate_${vendorId}_${orderId}_5` },
       ]],
     },
   });
@@ -739,7 +739,7 @@ export async function handleRating(
 ) {
   await insertRating(userId, vendorId, orderId, rating);
   const { average, count } = await getVendorAverageRating(vendorId);
-  const stars = "⭐".repeat(rating) + "☆".repeat(5 - rating);
+  const stars = "★".repeat(rating) + "☆".repeat(5 - rating);
   await bot.editMessageText(`${stars}\nThanks for rating!`, {
     chat_id: chatId,
     message_id: messageId,

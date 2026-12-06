@@ -78,7 +78,7 @@ router.post("/paystack-webhook", async (req, res) => {
   const bot = getVendorBot(order.telegram_orders.vendor_id);
   await bot.sendMessage(
     chatId,
-    `✅ Payment confirmed! Your order is being prepared.`,
+    `Payment confirmed. Your order is being prepared.`,
   );
 });
 

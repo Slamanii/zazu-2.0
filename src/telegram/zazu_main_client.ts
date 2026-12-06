@@ -76,7 +76,7 @@ export function attachMainHandlers(bot: TelegramBot) {
 
   bot.onText(/^\/(?:start|help)(?:@[A-Za-z0-9_]+)?\s*$/i, async msg => {
     await bot.sendMessage(msg.chat.id, help, WEB_APP_ENABLED
-      ? { reply_markup: { inline_keyboard: [[{ text: "🛍 Open marketplace", web_app: { url: webAppUrl(null) } }]] } }
+      ? { reply_markup: { inline_keyboard: [[{ text: "Open marketplace", web_app: { url: webAppUrl(null) } }]] } }
       : {}).catch(() => {});
   });
   bot.onText(/^\/(?:search|menu)(?:@[A-Za-z0-9_]+)?(?:\s+(.+))?\s*$/i, async (msg, match) => {
@@ -122,7 +122,7 @@ bot.onText(/\/start (.+)/, async (msg, match) => {
   if (method === "sol") {
     return bot.sendMessage(
       msg.chat.id,
-      "Approve payment with your Sol wallet 🪙",
+      "Approve the payment in your Sol wallet.",
     );
   }
 });

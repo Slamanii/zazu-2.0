@@ -10,15 +10,15 @@
 <body>
 
 <header class="store-header">
-  <button id="back-btn" aria-label="Back to menu">‹</button>
+  <button id="back-btn" aria-label="Back to menu"><span data-icon="chevron-left"></span></button>
   <div class="store-heading">
     <h1 id="store-name">Menu</h1>
     <p id="store-meta" class="store-meta"></p>
   </div>
-  <button id="header-track" class="header-icon-btn" aria-label="Track order">📦</button>
-  <button id="header-location" class="header-icon-btn" aria-label="Set delivery location">📍</button>
+  <button id="header-track" class="header-icon-btn" aria-label="Track order"><span data-icon="package"></span></button>
+  <button id="header-location" class="header-icon-btn" aria-label="Set delivery location"><span data-icon="pin"></span></button>
   <button id="header-cart" class="header-cart" aria-label="View cart">
-    <span aria-hidden="true">🛒</span>
+    <span data-icon="bag"></span>
     <span id="header-cart-count" class="header-cart-count">0</span>
   </button>
 </header>
@@ -60,13 +60,13 @@
 <!-- Fullscreen location picker overlay (not a view — overlays everything) -->
 <div id="location-overlay" class="location-overlay" hidden>
   <div id="location-map"></div>
-  <button id="location-close" class="location-close">✕ Close</button>
+  <button id="location-close" class="location-close"><span data-icon="close"></span>Close</button>
   <div class="location-bottom">
     <p class="location-hint">Drag the pin or tap a spot to move it to the exact drop-off point.</p>
     <p id="location-error" class="location-error-msg" role="alert"></p>
     <div class="location-actions">
-      <button id="location-use-tg" class="loc-btn loc-btn-outline">📍 Use my current position</button>
-      <button id="location-remove" class="loc-btn loc-btn-outline">✕ Remove pin</button>
+      <button id="location-use-tg" class="loc-btn loc-btn-outline"><span data-icon="locate"></span>Use my current position</button>
+      <button id="location-remove" class="loc-btn loc-btn-outline"><span data-icon="close"></span>Remove pin</button>
     </div>
     <button id="location-save-btn" class="loc-btn loc-btn-primary" disabled>Save location</button>
   </div>
@@ -74,11 +74,12 @@
 
 <!-- Cart floating button -->
 <button id="cart-fab" aria-label="View cart">
-  <span>🛒 View order</span>
+  <span class="fab-label"><span data-icon="bag"></span>View order</span>
   <span id="cart-fab-count" class="badge">0</span>
   <span id="cart-fab-total"></span>
 </button>
 
+<script src="js/icons.js"></script>
 <script src="js/index.js"></script>
 </body>
 </html>

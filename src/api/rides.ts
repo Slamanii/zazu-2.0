@@ -114,11 +114,11 @@ router.post("/order-status", verifyAsapSecret, async (req, res) => {
       case "in_transit":
         return await tellCustomer(
           order,
-          "🛵 Your order has been picked up and is on its way!" +
+          "Your order has been picked up and is on its way." +
             (order.dropoff_code ? `\nGive the driver this drop-off code when it arrives: ${order.dropoff_code}` : ""),
         );
       case "delivered":
-        await tellCustomer(order, "✅ Your order has been delivered. Enjoy!");
+        await tellCustomer(order, "Your order has been delivered. Enjoy!");
         void payOutWhenTripCompleted(order).catch((err) =>
           console.error(`[payout] order=${order.id}: ${err.message}`),
         );
@@ -132,7 +132,7 @@ router.post("/order-status", verifyAsapSecret, async (req, res) => {
         }
         return;
       case "cancelled":
-        return await tellCustomer(order, "❌ Your delivery was cancelled. Please contact support if you need help.");
+        return await tellCustomer(order, "Your delivery was cancelled. Please contact support if you need help.");
       default:
         console.warn(`[order-status] order=${order.id}: unhandled status ${status}`);
     }
@@ -147,12 +147,12 @@ async function retryDriverSearch(order: DispatchOrder) {
   const attempt = (order.no_driver_retries ?? 0) + 1;
   if (NO_DRIVER_MAX_RETRIES > 0 && attempt > NO_DRIVER_MAX_RETRIES) {
     console.error(`[order-status] order=${order.id}: no driver after ${NO_DRIVER_MAX_RETRIES} retries; giving up`);
-    await tellCustomer(order, "😔 We couldn't find a driver for your order. Please contact support.");
+    await tellCustomer(order, "We couldn't find a driver for your order. Please contact support.");
     return;
   }
   await countNoDriverRetry(order.id, attempt);
   if (attempt === 1) {
-    await tellCustomer(order, "⏳ Drivers nearby are busy. We're still searching for one for you...");
+    await tellCustomer(order, "Drivers nearby are busy. We're still searching for one for you…");
   }
 
   try {
@@ -280,7 +280,7 @@ router.post("/ride-details", verifyAsapSecret, async (req, res) => {
 
     await tellCustomer(
       order,
-      (reassigned ? "🔄 Your order has a new driver.\n" : "🚀 A driver is on the way to pick up your order!\n") +
+      (reassigned ? "Your order has a new driver.\n" : "A driver is on the way to pick up your order.\n") +
         `Driver: ${driver.name ?? "—"} — ${driver.phone ?? "—"}\n` +
         (vehicle ? `Vehicle: ${vehicle}\n` : "") +
         (drop_off?.code ? `Drop-off code: ${drop_off.code}\nGive this code to the driver only when you receive your order.` : ""),
@@ -288,7 +288,7 @@ router.post("/ride-details", verifyAsapSecret, async (req, res) => {
     if (pick_up?.code) {
       await tellVendor(
         order,
-        `${reassigned ? "🔄 New driver" : "🛵 Driver assigned"} for order #${order.id}.\n` +
+        `${reassigned ? "New driver" : "Driver assigned"} for order #${order.id}.\n` +
           `Driver: ${driver.name ?? "—"} — ${driver.phone ?? "—"}\n` +
           `Pickup code: ${pick_up.code}\nGive this code to the driver when you hand over the package.`,
       );
@@ -315,7 +315,7 @@ router.post("/driver-arrived", verifyAsapSecret, async (req, res) => {
     }
     await tellCustomer(
       order,
-      "📍 Your driver is almost there!" +
+      "Your driver is almost there." +
         (order.dropoff_code ? `\nHave your drop-off code ready: ${order.dropoff_code}` : ""),
     );
   } catch (err: any) {

@@ -51,7 +51,7 @@ bot.onText(/\/menu/, async (msg: Message) => {
     ]);
     // The web menu first; the category buttons stay for anyone who prefers the chat.
     if (WEB_APP_ENABLED) {
-      keyboard.unshift([{ text: "🛍 Open full menu", web_app: { url: webAppUrl(vendorId) } }]);
+      keyboard.unshift([{ text: "Open full menu", web_app: { url: webAppUrl(vendorId) } }]);
     }
 
     const rmsg = await bot.sendMessage(msg.chat.id, "...", { reply_markup: { remove_keyboard: true } });
@@ -180,7 +180,7 @@ bot.on("message", async (msg) => {
 
         await bot.sendMessage(
           chatId,
-          "✅ Payment confirmed! Waiting for a rider to accept order...",
+          "Payment confirmed. Waiting for a rider to accept your order…",
           { reply_markup: { remove_keyboard: true } },
         );
 
@@ -217,7 +217,7 @@ bot.onText(/^\/start menu$/, async (msg: Message) => {
     msg.chat.id,
     `Welcome to ${name}! Tap below to browse the menu and order.`,
     WEB_APP_ENABLED
-      ? { reply_markup: { inline_keyboard: [[{ text: "🛍 Open menu", web_app: { url: webAppUrl(vendorId) } }]] } }
+      ? { reply_markup: { inline_keyboard: [[{ text: "Open menu", web_app: { url: webAppUrl(vendorId) } }]] } }
       : {},
   ).catch(() => {});
   if (!WEB_APP_ENABLED) await bot.sendMessage(msg.chat.id, "Type /menu to see what's available.").catch(() => {});
@@ -355,7 +355,7 @@ bot.onText(/\/start (.+)/, async (msg, match) => {
           "You'll get the driver's details and your drop-off code as soon as a driver accepts.",
       );
     } else {
-      await bot.sendMessage(chatId, "Could not get delivery info 😔");
+      await bot.sendMessage(chatId, "Could not get delivery details. Please contact support.");
     }
   } else {
     await bot.sendMessage(chatId, "Payment failed, retry?", {
@@ -363,7 +363,7 @@ bot.onText(/\/start (.+)/, async (msg, match) => {
         inline_keyboard: [
           [
             {
-              text: "💳 Pay with Paystack",
+              text: "Pay with Paystack",
               callback_data: `PAYSTACK:${orderId}`,
             },
           ],

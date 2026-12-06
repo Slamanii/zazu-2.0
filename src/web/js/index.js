@@ -406,10 +406,18 @@ function renderHeader(vendor) {
   storeName.textContent = vendor.name
   document.title = vendor.name
   const parts = []
-  if (vendor.open_now === true) parts.push("🟢 Open now")
-  if (vendor.open_now === false) parts.push(`🔴 Closed · opens ${String(vendor.open_time).slice(0, 5)}`)
-  if (vendor.rating?.count) parts.push(`⭐ ${vendor.rating.average} (${vendor.rating.count})`)
-  storeMeta.textContent = parts.join("  ·  ")
+  if (vendor.open_now === true) {
+    parts.push(el("span", { class: "meta-part" }, el("span", { class: "status-dot open" }), "Open now"))
+  }
+  if (vendor.open_now === false) {
+    parts.push(el("span", { class: "meta-part" }, el("span", { class: "status-dot closed" }),
+      `Closed · opens ${String(vendor.open_time).slice(0, 5)}`))
+  }
+  if (vendor.rating?.count) {
+    parts.push(el("span", { class: "meta-part" }, icon("star", "icon-rating"),
+      `${vendor.rating.average} (${vendor.rating.count})`))
+  }
+  storeMeta.replaceChildren(...parts)
 }
 
 // ── Menu ────────────────────────────────────────────────
@@ -586,11 +594,11 @@ async function checkout() {
 
 // ── Order tracking ──────────────────────────────────────
 const TRACK_STEPS = [
-  { key: "pending",    icon: "🛒", label: "Order placed" },
-  { key: "paid",       icon: "💳", label: "Payment confirmed" },
-  { key: "dispatched", icon: "🚴", label: "Rider assigned" },
-  { key: "in_transit", icon: "🛵", label: "On the way" },
-  { key: "delivered",  icon: "✅", label: "Delivered" },
+  { key: "pending",    icon: "bag",   label: "Order placed" },
+  { key: "paid",       icon: "card",  label: "Payment confirmed" },
+  { key: "dispatched", icon: "rider", label: "Rider assigned" },
+  { key: "in_transit", icon: "bike",  label: "On the way" },
+  { key: "delivered",  icon: "check", label: "Delivered" },
 ]
 
 function statusLabel(asapStatus, status) {
@@ -621,7 +629,7 @@ async function loadActiveOrder() {
       const done = i < stepIdx
       const active = i === stepIdx
       return el("div", { class: `track-step${done ? " done" : active ? " active" : ""}` },
-        el("span", { class: "track-icon" }, s.icon),
+        el("span", { class: "track-icon" }, icon(s.icon)),
         el("div", {},
           el("div", { class: "track-label" }, s.label),
         ),
